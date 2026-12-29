@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Auto Garage Door",
+        "description": "Choose a cover and an open/closed binary sensor.",
+        "data": {
+          "cover": "Garage door cover",
+          "sensor": "Door sensor (on = open)",
+          "delay": "Close after being open for",
+          "start_time": "Active from",
+          "end_time": "Active until",
+          "days": "Active days",
+          "retries": "Additional attempts",
+          "retry_interval": "Retry interval"
+        }
+      }
+    },
+    "error": {
+      "no_days": "Select at least one day."
+    },
+    "abort": {
+      "already_configured": "This cover is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Auto Garage Door options",
+        "data": {
+          "sensor": "Door sensor (on = open)",
+          "delay": "Close after being open for",
+          "start_time": "Active from",
+          "end_time": "Active until",
+          "days": "Active days",
+          "retries": "Additional attempts",
+          "retry_interval": "Retry interval"
+        }
+      }
+    },
+    "error": {
+      "no_days": "Select at least one day."
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    }
+  }
+}
