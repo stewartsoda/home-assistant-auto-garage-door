@@ -30,7 +30,7 @@ def _number(minimum: int, maximum: int, unit: str | None = None):
             max=maximum,
             step=1,
             mode=selector.NumberSelectorMode.BOX,
-            unit_of_measurement=unit,
+            **({"unit_of_measurement": unit} if unit is not None else {}),
         )
     )
 
