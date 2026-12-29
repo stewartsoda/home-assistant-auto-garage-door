@@ -136,9 +136,16 @@ class GarageDoorController:
         end = time.fromisoformat(self.config[CONF_END])
         days = self.config[CONF_DAYS]
         if start == end:
-            if WEEKDAYS[now.weekday()] in days:
-                return dt_util.start_of_local_day(now.date())
-            return None
+            day = now.date()
+            if WEEKDAYS[day.weekday()] not in days:
+                return None
+            # Consecutive all-day windows form one continuous window.
+            for _ in range(len(WEEKDAYS) - 1):
+                previous = day - timedelta(days=1)
+                if WEEKDAYS[previous.weekday()] not in days:
+                    break
+                day = previous
+            return dt_util.start_of_local_day(day)
         for day in (now.date(), now.date() - timedelta(days=1)):
             if WEEKDAYS[day.weekday()] not in days:
                 continue
