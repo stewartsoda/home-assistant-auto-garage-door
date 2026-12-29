@@ -203,6 +203,7 @@ class GarageDoorController:
         cover = self.hass.states.get(self.cover)
         if cover is None or cover.state != "open":
             # Do not send commands to a moving, unavailable, or conflicting cover.
+            self._last_attempt = dt_util.utcnow()
             self._deferrals += 1
             if self._deferrals > self.config[CONF_RETRIES]:
                 self._fail("cover_not_open")
