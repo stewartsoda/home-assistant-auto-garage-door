@@ -23,10 +23,14 @@ closed. Check that the sensor and cover accurately report their states.
 
 The `auto_garage_door_closed` event is fired when the sensor reports closed after
 an attempt. If the sensor still reports open after all attempts and the retry
-interval, `auto_garage_door_failed` is fired and no further attempts are made
-until the sensor changes state or the switch is toggled. Both events contain
-`entity_id` (the cover) and `attempts`. An unavailable sensor is never treated
-as confirmation of closure. Use the failure event to trigger a notification.
+interval, `auto_garage_door_failed` is fired. The failure event is also fired
+if the cover cannot be commanded (including while moving) after the same
+number of checks, spaced by the retry interval. No further attempts are made
+until the sensor reports closed, the switch is toggled, or the integration
+is reloaded. Both events contain `entity_id` (the cover) and `attempts`; the
+failure event also contains `reason` (`not_closed` or `cover_not_open`).
+An unavailable sensor is never treated as confirmation of closure or as a
+reset of the retry count. Use the failure event to trigger a notification.
 
 This integration is not a safety system. Use a properly installed garage door
 opener with functioning obstruction detection and follow its safety instructions.

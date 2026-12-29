@@ -40,6 +40,7 @@ class GarageDoorController:
         self._unsub = []
         self._listeners = []
         self._attempts = 0
+        self._deferrals = 0
         self._in_flight = False
         self._stopped = False
         self._failed = False
@@ -107,9 +108,11 @@ class GarageDoorController:
                     f"{DOMAIN}_closed",
                     {"entity_id": self.cover, "attempts": self._attempts},
                 )
-            self._attempts = 0
-            self._last_attempt = None
-            self._failed = False
+            if new is not None and new.state == STATE_OFF:
+                self._attempts = 0
+                self._deferrals = 0
+                self._last_attempt = None
+                self._failed = False
         self.evaluate()
 
     @callback
@@ -120,6 +123,7 @@ class GarageDoorController:
     def set_enabled(self, enabled):
         self.enabled = enabled
         self._attempts = 0
+        self._deferrals = 0
         self._last_attempt = None
         self._failed = False
         self.evaluate()
@@ -188,25 +192,12 @@ class GarageDoorController:
             self.evaluate()
             return
         cover = self.hass.states.get(self.cover)
-        if cover is not None and cover.state in ("opening", "closing"):
-            self.next_action = dt_util.utcnow() + timedelta(
-                seconds=self.config[CONF_RETRY_INTERVAL]
-            )
-            self._timer = async_call_later(
-                self.hass, self.config[CONF_RETRY_INTERVAL], self._fire
-            )
-            self._notify()
-            return
-        if self._attempts > self.config[CONF_RETRIES]:
-            self._failed = True
-            self.hass.bus.async_fire(
-                f"{DOMAIN}_failed",
-                {"entity_id": self.cover, "attempts": self._attempts},
-            )
-            self._notify()
-            return
         if cover is None or cover.state != "open":
             # Do not send commands to a moving, unavailable, or conflicting cover.
+            self._deferrals += 1
+            if self._deferrals > self.config[CONF_RETRIES]:
+                self._fail("cover_not_open")
+                return
             self.next_action = dt_util.utcnow() + timedelta(
                 seconds=self.config[CONF_RETRY_INTERVAL]
             )
@@ -214,6 +205,10 @@ class GarageDoorController:
                 self.hass, self.config[CONF_RETRY_INTERVAL], self._fire
             )
             self._notify()
+            return
+        self._deferrals = 0
+        if self._attempts > self.config[CONF_RETRIES]:
+            self._fail("not_closed")
             return
         self._attempts += 1
         self._last_attempt = dt_util.utcnow()
@@ -227,3 +222,11 @@ class GarageDoorController:
         finally:
             self._in_flight = False
             self.evaluate()
+
+    def _fail(self, reason):
+        self._failed = True
+        self.hass.bus.async_fire(
+            f"{DOMAIN}_failed",
+            {"entity_id": self.cover, "attempts": self._attempts, "reason": reason},
+        )
+        self._notify()
