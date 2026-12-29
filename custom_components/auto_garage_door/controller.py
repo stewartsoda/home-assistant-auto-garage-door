@@ -173,7 +173,7 @@ class GarageDoorController:
         window_start = self._window_start(now)
         if window_start is None:
             return
-        due = max(sensor.last_changed, window_start) + timedelta(
+        due = max(sensor.last_changed, dt_util.as_utc(window_start)) + timedelta(
             seconds=self.config[CONF_DELAY]
         )
         if self._last_attempt is not None:
