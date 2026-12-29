@@ -121,6 +121,8 @@ class GarageDoorController:
 
     @callback
     def set_enabled(self, enabled):
+        if self.enabled == enabled:
+            return
         self.enabled = enabled
         self._attempts = 0
         self._deferrals = 0
